@@ -1,0 +1,809 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="pomegranate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="小石榴手账" />
+  <meta name="theme-color" id="metaTheme" content="#FCF9F7" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='30' fill='%23C84B5C'/%3E%3Cpath d='M64 22 C66 48 80 62 106 64 C80 66 66 80 64 106 C62 80 48 66 22 64 C48 62 62 48 64 22 Z' fill='%23F3D082'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='30' fill='%23C84B5C'/%3E%3Cpath d='M64 22 C66 48 80 62 106 64 C80 66 66 80 64 106 C62 80 48 66 22 64 C48 62 62 48 64 22 Z' fill='%23F3D082'/%3E%3C/svg%3E" />
+  <title>小石榴的闪光手账 · Sparkle Station</title>
+  <style>
+    :root, [data-theme="pomegranate"] {
+      --accent: #C84B5C; --accent-d: #B03C4C; --bg: #FCF9F7; --soft: #FDF0F2;
+      --card: #FFFFFF; --border: #EFE4E1; --text: #3A2C2E; --sub: #837275; --track: #F2E6E8;
+    }
+    [data-theme="starry"] {
+      --accent: #7C63C9; --accent-d: #684FB5; --bg: #F6F5FB; --soft: #EFEBF9;
+      --card: #FFFFFF; --border: #E5E0F2; --text: #2F2A42; --sub: #797291; --track: #E9E4F5;
+    }
+    [data-theme="sage"] {
+      --accent: #4D9078; --accent-d: #3E7B65; --bg: #F4F9F6; --soft: #E8F4EE;
+      --card: #FFFFFF; --border: #DCEAE2; --text: #253830; --sub: #677E74; --track: #E1EFE8;
+    }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text); min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(36px + env(safe-area-inset-bottom));
+      line-height: 1.55; transition: background-color .2s;
+    }
+    button, input, textarea { font-family: inherit; color: inherit; }
+    button { border: none; background: none; cursor: pointer; padding: 0; }
+    h1, h2, h3, p { margin: 0; }
+    .hide { display: none !important; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 6px 18px -12px rgba(60, 40, 45, 0.14);
+    }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wrap-flex { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      font-size: 13px; font-weight: 600; border-radius: 10px; padding: 7px 12px;
+      transition: transform .1s, background-color .15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-main { background: var(--accent); color: #FFF; }
+    .btn-main:hover { background: var(--accent-d); }
+    .btn-soft { background: var(--soft); color: var(--accent); }
+    .btn-out { background: #FFF; border: 1px solid var(--border); color: var(--text); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600;
+      padding: 5px 11px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); color: var(--sub);
+    }
+    .pill.on { background: var(--accent); border-color: var(--accent); color: #FFF; }
+    .badge {
+      display: inline-flex; align-items: center; font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--accent); white-space: nowrap;
+    }
+    .inp {
+      width: 100%; padding: 8px 11px; font-size: 13.5px; border-radius: 10px;
+      border: 1px solid var(--border); background: #FFF; outline: none;
+    }
+    .inp:focus { border-color: var(--accent); }
+    .sub-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .bar { width: 100%; height: 7px; border-radius: 999px; background: var(--track); overflow: hidden; }
+    .bar-in { height: 100%; background: var(--accent); border-radius: 999px; transition: width .2s; }
+    .sec-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .muted { font-size: 12px; color: var(--sub); }
+
+    /* Header & Tabs */
+    .title-h1 { font-size: 17px; font-weight: 700; line-height: 1.5; margin-bottom: 6px; }
+    .nick-btn { color: var(--accent); font-weight: 800; font-size: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
+    .greet-btn { font-size: inherit; font-weight: 600; text-align: left; }
+    .tabs { display: flex; gap: 6px; padding: 5px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 9px 6px; border-radius: 11px; font-size: 13px; font-weight: 700; color: var(--sub); }
+    .tab-btn.on { background: var(--accent); color: #FFF; }
+
+    /* Pomodoro */
+    .timer-big { font-size: 46px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: 1px; margin: 10px 0 8px; }
+    .chip-wrap { position: relative; display: inline-flex; align-items: center; }
+    .chip-del { position: absolute; right: 5px; font-size: 13px; color: var(--sub); padding: 0 3px; }
+    .pill.on + .chip-del { color: #FFF; opacity: .85; }
+    .has-x { padding-right: 22px; }
+
+    /* Blind box & Goals */
+    .box-area { min-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin: 10px 0; }
+    .todo-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); margin-top: 7px; }
+    .chk { width: 20px; height: 20px; border-radius: 50%; border: 1.8px solid var(--accent); font-size: 11px; font-weight: 800; color: #FFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .chk.on { background: var(--accent); }
+    .todo-txt { flex: 1; border: none; background: transparent; font-size: 13px; outline: none; }
+    .todo-txt.on { text-decoration: line-through; opacity: .55; }
+
+    /* Drama & Moments */
+    .drama-item { padding: 13px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 10px; }
+    .star { font-size: 16px; color: #E09F3E; padding: 1px; }
+    .star.dim { opacity: .25; }
+    .review-box { font-size: 12.5px; color: var(--sub); background: #FFF; border: 1px dashed var(--border); border-radius: 8px; padding: 6px 9px; margin: 8px 0; cursor: pointer; }
+    .cap-item { padding: 13px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 10px; }
+    details summary { cursor: pointer; font-size: 13.5px; font-weight: 700; list-style: none; }
+
+    /* Footer, Modals, Confetti & Toast */
+    .footer { text-align: center; font-size: 12px; color: var(--sub); padding: 10px 0 4px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .f-link { font-size: 12px; color: var(--sub); text-decoration: underline dotted; text-underline-offset: 3px; }
+    .modal { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(25, 18, 22, 0.45); align-items: center; justify-content: center; padding: 18px; }
+    .modal.open { display: flex; }
+    .modal-box { width: 100%; max-width: 390px; background: #FFF; border-radius: 16px; padding: 20px; border: 1px solid var(--border); }
+    #confetti { display: none; position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #262124; color: #FFF; padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; z-index: 1001; display: none; white-space: nowrap; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <header class="card">
+      <h1 class="title-h1">
+        <span>Hi, </span>
+        <span id="nickView"><button type="button" id="nickBtn" data-act="edit-nick" class="nick-btn">小石榴</button></span>
+        <span id="nickEdit" class="row hide" style="display:inline-flex;gap:4px;">
+          <input id="nickInp" type="text" maxlength="12" class="inp" style="width:96px;padding:3px 7px;font-size:14px;" />
+          <button type="button" data-act="save-nick" class="btn btn-main" style="padding:3px 8px;font-size:12px;">✓</button>
+        </span>
+        <span>, </span>
+        <button type="button" id="greetBtn" data-act="next-greet" class="greet-btn">今天也要闪闪发光 ✨</button>
+      </h1>
+      <div class="between" style="flex-wrap:wrap;row-gap:8px;">
+        <div class="row" style="flex-wrap:wrap;">
+          <span id="dateTxt" class="muted"></span>
+          <button type="button" id="bdayBadge" data-act="open-bday" class="badge hide" style="cursor:pointer;">🎂 12.18 鱼头星星闪耀日</button>
+        </div>
+        <div class="wrap-flex">
+          <button type="button" data-act="theme" data-v="pomegranate" class="pill on">🍎 石榴红</button>
+          <button type="button" data-act="theme" data-v="starry" class="pill">🌌 永夜星河</button>
+          <button type="button" data-act="theme" data-v="sage" class="pill">🌿 水云天</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top Nav Tabs -->
+    <nav class="card tabs">
+      <button type="button" data-act="tab" data-v="focus" class="tab-btn on">🍅 专注手账</button>
+      <button type="button" data-act="tab" data-v="drama" class="tab-btn">🎬 追剧小本本</button>
+      <button type="button" data-act="tab" data-v="moments" class="tab-btn">✨ 朋友圈灵感</button>
+    </nav>
+
+    <!-- TAB 1: 专注手账 -->
+    <section id="sec-focus">
+      <!-- 1. 学霸番茄钟 -->
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <h2 class="sec-title">🍅 学霸番茄钟</h2>
+          <span id="modeTag" class="badge">25m 专注</span>
+        </div>
+        <div id="modeList" class="wrap-flex" style="margin-bottom:10px;"></div>
+        <div id="ctPanel" class="sub-box hide" style="margin-bottom:10px;">
+          <div class="wrap-flex" style="margin-bottom:8px;">
+            <button type="button" data-act="ct-q" data-v="10" class="badge" style="cursor:pointer;">10m</button>
+            <button type="button" data-act="ct-q" data-v="20" class="badge" style="cursor:pointer;">20m</button>
+            <button type="button" data-act="ct-q" data-v="30" class="badge" style="cursor:pointer;">30m</button>
+            <button type="button" data-act="ct-q" data-v="50" class="badge" style="cursor:pointer;">50m</button>
+            <button type="button" data-act="ct-q" data-v="90" class="badge" style="cursor:pointer;">90m</button>
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="ctName" type="text" maxlength="10" placeholder="名称，如：背单词" class="inp" />
+            <input id="ctMin" type="number" min="1" max="180" value="30" class="inp" style="width:74px;text-align:center;" />
+            <span class="muted" style="flex-shrink:0;">分钟</span>
+          </div>
+          <div class="row" style="justify-content:flex-end;">
+            <button type="button" data-act="ct-once" class="btn btn-out" style="font-size:12px;">仅本次使用</button>
+            <button type="button" data-act="ct-save" class="btn btn-main" style="font-size:12px;">保存为快捷模式</button>
+          </div>
+        </div>
+        <div id="timerNum" class="timer-big">25:00</div>
+        <div class="bar" style="margin-bottom:12px;"><div id="timerBar" class="bar-in" style="width:0%;"></div></div>
+        <div class="row" style="justify-content:center;margin-bottom:12px;">
+          <button type="button" id="timerBtn" data-act="t-tog" class="btn btn-main" style="min-width:130px;padding:9px 18px;">▶ 开始专注</button>
+          <button type="button" data-act="t-rst" class="btn btn-out" style="padding:9px 14px;">↺ 重置</button>
+        </div>
+        <div class="sub-box between" style="flex-wrap:wrap;margin-bottom:10px;">
+          <div class="wrap-flex">
+            <button type="button" data-act="noise" data-v="off" class="pill on">静音</button>
+            <button type="button" data-act="noise" data-v="rain" class="pill">🌧 雨声</button>
+            <button type="button" data-act="noise" data-v="cafe" class="pill">☕ 咖啡馆</button>
+          </div>
+          <div class="row" style="flex:1;min-width:120px;max-width:180px;">
+            <span class="muted">🔊</span>
+            <input id="volRng" type="range" min="0" max="100" value="55" style="flex:1;accent-color:var(--accent);" />
+          </div>
+        </div>
+        <div id="pomoStat" class="muted" style="text-align:center;">🍅 今日已专注 0 分钟 · 完成 0 个番茄</div>
+      </div>
+
+      <!-- 2. 今日推荐歌曲 -->
+      <div class="card">
+        <div class="between" style="margin-bottom:6px;">
+          <h2 class="sec-title">🎵 今日推荐歌曲</h2>
+          <span id="songTag" class="badge">虞书欣</span>
+        </div>
+        <div id="songTitle" style="font-size:14.5px;font-weight:700;margin-bottom:3px;"></div>
+        <p id="songNote" class="muted" style="margin-bottom:10px;"></p>
+        <div class="row" style="justify-content:flex-end;">
+          <button type="button" data-act="copy-song" class="btn btn-out" style="font-size:12px;">📋 复制歌名</button>
+          <button type="button" data-act="next-song" class="btn btn-soft" style="font-size:12px;">换一首 ↻</button>
+        </div>
+      </div>
+
+      <!-- 3. 有求必应鼓励盲盒 -->
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <h2 class="sec-title">🎁 有求必应鼓励盲盒</h2>
+          <span class="badge">点单拆盒</span>
+        </div>
+        <div class="wrap-flex">
+          <button type="button" data-act="wish" data-v="study" class="pill on">📚 专治学累了</button>
+          <button type="button" data-act="wish" data-v="praise" class="pill">✨ 给我来点夸夸</button>
+          <button type="button" data-act="wish" data-v="break" class="pill">🎬 摸鱼许可令</button>
+        </div>
+        <div class="sub-box box-area">
+          <div id="boxClosed">
+            <div style="font-size:28px;">🎁</div>
+            <div class="muted">选好心愿，点击下方拆开盲盒</div>
+          </div>
+          <p id="boxText" class="hide" style="font-size:14px;font-weight:600;"></p>
+        </div>
+        <div class="row">
+          <button type="button" id="boxOpenBtn" data-act="box-draw" class="btn btn-main" style="flex:1;">拆开今日盲盒 ✨</button>
+          <button type="button" id="boxCloseBtn" data-act="box-close" class="btn btn-out hide">合上盲盒</button>
+        </div>
+      </div>
+
+      <!-- 4. 今日心情 & 3个小目标 -->
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <h2 class="sec-title">🌈 今日心情</h2>
+          <button type="button" data-act="tog-cm" class="btn btn-soft" style="font-size:12px;padding:4px 10px;">＋ 自定义心情</button>
+        </div>
+        <div id="moodList" class="wrap-flex" style="margin-bottom:10px;"></div>
+        <div id="cmPanel" class="sub-box hide" style="margin-bottom:10px;">
+          <div class="row">
+            <input id="cmEmo" type="text" maxlength="4" value="🧋" class="inp" style="width:48px;text-align:center;" />
+            <input id="cmTxt" type="text" maxlength="10" placeholder="如：听歌放松" class="inp" />
+            <button type="button" data-act="cm-add" class="btn btn-main" style="flex-shrink:0;">添加</button>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <input id="moodNote" type="text" maxlength="40" placeholder="写一句今日心情小记..." class="inp" />
+          <button type="button" data-act="save-mood" class="btn btn-out" style="flex-shrink:0;">保存</button>
+        </div>
+        <div id="moodStatus" class="sub-box" style="background:var(--soft);border-color:transparent;margin-bottom:14px;"></div>
+
+        <div class="between" style="margin-bottom:6px;">
+          <h3 class="sec-title" style="font-size:14px;">📝 今日 3 个小目标</h3>
+          <span id="todoCnt" class="badge">0 / 3</span>
+        </div>
+        <div id="todoList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 追剧小本本 -->
+    <section id="sec-drama" class="hide">
+      <!-- 打卡列表视图 -->
+      <div id="dramaListView" class="card">
+        <div class="between" style="margin-bottom:12px;">
+          <h2 class="sec-title">🎬 我的追剧打卡</h2>
+          <button type="button" data-act="d-go-add" class="btn btn-main" style="font-size:12px;">＋ 添加新剧</button>
+        </div>
+        <div id="dramaList"></div>
+        <button type="button" data-act="d-go-add" class="btn btn-soft" style="width:100%;padding:10px;border:1px dashed var(--accent);">＋ 添加一部新剧</button>
+      </div>
+
+      <!-- 独立添加新剧视图 -->
+      <div id="dramaAddView" class="card hide">
+        <div class="between" style="margin-bottom:12px;">
+          <button type="button" data-act="d-go-list" class="btn btn-out" style="font-size:12px;">← 返回打卡列表</button>
+          <span class="badge">快速填入片单</span>
+        </div>
+        <div id="dramaPresets" class="wrap-flex" style="margin-bottom:12px;"></div>
+        <div style="display:grid;gap:10px;">
+          <div><div class="muted" style="margin-bottom:4px;">剧名</div><input id="dTitle" type="text" placeholder="输入剧名" class="inp" /></div>
+          <div class="row">
+            <div style="flex:1;"><div class="muted" style="margin-bottom:4px;">总集数</div><input id="dTot" type="number" min="1" value="36" class="inp" /></div>
+            <div style="flex:1;"><div class="muted" style="margin-bottom:4px;">当前看到第几集</div><input id="dCur" type="number" min="0" value="0" class="inp" /></div>
+          </div>
+          <div><div class="muted" style="margin-bottom:4px;">简短备注</div><input id="dNote" type="text" placeholder="写一句期待或短评..." class="inp" /></div>
+          <button type="button" data-act="d-save" class="btn btn-main" style="padding:10px;">保存到追剧清单 ✨</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 朋友圈灵感 -->
+    <section id="sec-moments" class="hide">
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <h2 class="sec-title">📷 今日出片灵感卡</h2>
+          <button type="button" data-act="next-pose" class="btn btn-soft" style="font-size:12px;">换一个 Pose ↻</button>
+        </div>
+        <div id="poseBox" class="sub-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <h2 class="sec-title">✨ 每日精选 3 条文案</h2>
+          <button type="button" data-act="next-caps" class="btn btn-soft" style="font-size:12px;">🔄 换一批文案</button>
+        </div>
+        <div id="capList"></div>
+        <details style="margin-top:8px;">
+          <summary>💖 我的收藏与灵感本 (<span id="favCnt">0</span>)</summary>
+          <div class="row" style="margin:10px 0;">
+            <input id="favInp" type="text" placeholder="记下自己喜欢的句子..." class="inp" />
+            <button type="button" data-act="fav-add" class="btn btn-main" style="flex-shrink:0;">收藏</button>
+          </div>
+          <div id="favList"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="footer">
+      <span>小石榴的闪光手账</span>
+      <button type="button" data-act="bk-exp" class="f-link">导出备份码</button>
+      <button type="button" data-act="bk-imp" class="f-link">恢复数据</button>
+    </footer>
+  </div>
+
+  <!-- Birthday Modal (hidden by default) -->
+  <div id="birthdayModal" class="modal" data-act="m-bg">
+    <div class="modal-box" style="text-align:center;">
+      <div style="font-size:34px;margin-bottom:6px;">🎂</div>
+      <h3 style="font-size:17px;color:var(--accent);margin-bottom:8px;">12.18 鱼头星星闪耀日</h3>
+      <p style="font-size:13.5px;margin-bottom:16px;">祝虞书欣生日快乐，也愿认真努力的小石榴永远明媚自由、闪闪发光 ✨</p>
+      <button type="button" data-act="close-bday" class="btn btn-main" style="padding:9px 20px;">收下这份星光祝福 ✨</button>
+    </div>
+  </div>
+
+  <!-- Backup Modal (hidden by default) -->
+  <div id="backupModal" class="modal" data-act="m-bg">
+    <div class="modal-box">
+      <div class="between" style="margin-bottom:8px;">
+        <h3 id="bkTitle" style="font-size:15px;">💾 导出备份码</h3>
+        <button type="button" data-act="bk-close" style="font-size:18px;color:var(--sub);">×</button>
+      </div>
+      <p id="bkDesc" class="muted" style="margin-bottom:8px;"></p>
+      <textarea id="bkTa" rows="4" class="inp" style="font-size:12px;word-break:break-all;margin-bottom:10px;"></textarea>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" data-act="bk-close" class="btn btn-out">关闭</button>
+        <button type="button" id="bkCopyBtn" data-act="bk-copy" class="btn btn-main">📋 一键复制</button>
+        <button type="button" id="bkApplyBtn" data-act="bk-apply" class="btn btn-main hide">确认恢复 ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* 1. Safe Storage & Utilities */
+      const KEY = 'sparkle_v12';
+      const mem = {};
+      const store = {
+        get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+        set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = String(v); } }
+      };
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+      const dayOfYear = () => { const d = new Date(); return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000); };
+      const nowHM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
+      let toastT = null;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2000);
+      }
+      function copyText(txt) {
+        const fb = () => {
+          try {
+            const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.top = '-999px';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            toast('已复制到剪贴板 ✨');
+          } catch (e) { toast('请长按手动复制'); }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast('已复制到剪贴板 ✨')).catch(fb);
+        else fb();
+      }
+
+      /* 2. Static Data Constants */
+      const GREETINGS = [
+        '今天也要闪闪发光 ✨', '按自己的节奏慢慢变厉害 📚', '愿今天被温柔和好运偏爱 🌸',
+        '认真生活的你本来就很耀眼 🌟', '把焦虑换成行动，把计划变成打勾 ✅', '记得多喝温水，照顾好自己 💧',
+        '学完奖励自己看一集喜欢的剧 🎬', '偶尔迷糊一下也没关系呀 🧋', '今天也要开心出片 📸',
+        '高能量女孩绝不内耗 ⚡', '慢慢来，好戏都在后头 🍿', '星河璀璨，你值得所有美好 🌌',
+        '别忘了夸夸认真努力的自己 💖', '祝今天心情晴朗、效率拉满 ☀️'
+      ];
+      const PRESET_MODES = [
+        { id: 'p25', m: 25, l: '25m 专注' }, { id: 'p5', m: 5, l: '5m 小休', rest: 1 },
+        { id: 'p15', m: 15, l: '15m 长休', rest: 1 }, { id: 'p45', m: 45, l: '45m 冲刺' }
+      ];
+      const SONGS = [
+        { t: 'Spicy Honey', a: '虞书欣', tag: '虞书欣', n: '甜辣高能量节拍，学累了听完立刻回血' },
+        { t: '越界', a: '虞书欣', tag: '虞书欣', n: '利落又带感，适合冲刺刷题前拉满状态' },
+        { t: '最是人间留不住', a: '虞书欣', tag: '虞书欣', n: '细腻温柔，静心阅读时的绝佳陪伴' },
+        { t: '失忆', a: '虞书欣', tag: '虞书欣 · 苍兰诀', n: '温柔清透的古风旋律，适合深夜安静学习' },
+        { t: '未完待续', a: '虞书欣', tag: '虞书欣', n: '轻快舒缓的节奏，很适合番茄钟休息的 5 分钟' },
+        { t: '澎湃', a: '虞书欣', tag: '虞书欣 · 永夜星河', n: '元气又灵动，专注前听一首瞬间提神' },
+        { t: 'Gwalla', a: '虞书欣', tag: '虞书欣', n: '甜酷高燃，一秒赶走午后困意' },
+        { t: '赐梦', a: '虞书欣', tag: '虞书欣 · 云之羽', n: '空灵婉转，沉浸式写笔记氛围感拉满' },
+        { t: '星空下的你', a: '虞书欣', tag: '虞书欣', n: '清甜治愈，像夏夜微风一样轻盈' },
+        { t: '晴天', a: '周杰伦', tag: '治愈学习', n: '经典青春旋律，百听不腻的书桌陪伴' },
+        { t: '云烟成雨', a: '房东的猫', tag: '治愈学习', n: '清澈舒服的民谣，安静记笔记的好搭档' },
+        { t: '披星戴月的想你', a: '告五人', tag: '治愈学习', n: '温柔浪漫，适合晚上复盘完发一会儿呆' }
+      ];
+      const WISHES = {
+        study: [
+          '学累了就给大脑放 5 分钟假吧～偶尔迷糊一下也没关系，{n}已经超棒了 🍎',
+          '叮！当前专注度已超越 99% 的人，喝口温水再继续也不迟 💧',
+          '知识是一点点长进脑子里的，今天记住一个重点就是大胜利 📚',
+          '伸个大大的懒腰放松肩颈～高能量学霸的秘诀就是“绝不内耗” ✨'
+        ],
+        praise: [
+          '哇哦！{n}认真发光的样子真的超有魅力，给你一个满分脸颊比心 💖',
+          '自律、上进又爱记录生活的{n}，本来就很耀眼 ✨',
+          '今日份好运已签收：祝{n}专业课稳稳拿捏，随手一拍都是大片 📸',
+          '检测到{n}今日状态极佳！审美在线、行动力满分 🌸'
+        ],
+        break: [
+          '【官方摸鱼许可令】特批{n}立刻暂停内耗，去喝杯喜欢的饮品 🧋',
+          '今日努力值已达标，正式解锁「安心追剧 45 分钟」特权 🎬',
+          '给孩子忙迷糊了～快去吃点甜甜的小零食，快乐满格再回来 🍰',
+          '接下来的半小时只负责开心，什么 deadline 都先往后稍一稍 ✨'
+        ]
+      };
+      const PRESET_MOODS = [
+        { e: '✨', l: '元气满满' }, { e: '📚', l: '沉浸学习' }, { e: '🍓', l: '甜甜开心' },
+        { e: '😴', l: '有点犯困' }, { e: '🎬', l: '想去追剧' }, { e: '🌧️', l: '轻轻放空' }
+      ];
+      const DRAMA_PRESETS = [
+        { t: '双轨', tot: 30 }, { t: '灿如繁星', tot: 36 }, { t: '云初令', tot: 40 },
+        { t: '永夜星河', tot: 32 }, { t: '苍兰诀', tot: 36 }, { t: '云之羽', tot: 24 },
+        { t: '月光变奏曲', tot: 36 }, { t: '祈今朝', tot: 36 }, { t: '嘘，国王在冬眠', tot: 23 }
+      ];
+      const POSES = [
+        { tag: '🪞 对镜自拍', t: '看手机屏幕，不看镜子', tip: '关掉前置镜像，手机举到锁骨微倾，眼神自然落在屏幕上，慵懒显脸小。' },
+        { tag: '☕ 探店咖啡', t: '手托下巴 + 咖啡杯前景', tip: '单手轻托下颌线，另一只手虚握咖啡杯放前景，法式松弛感拉满。' },
+        { tag: '💐 花束道具', t: '花束半遮脸 + 歪头笑', tip: '把花束举到鼻尖下方轻遮半边脸，露出眉眼微微歪头，自带柔和滤镜。' },
+        { tag: '🌇 街头随性', t: '低机位随性蹲拍', tip: '一脚在前一脚在后自然蹲下，手机放低微微仰拍，显腿长又甜酷。' },
+        { tag: '☀️ 午后逆光', t: '逆光侧脸撩发', tip: '侧身迎着下午四点的斜阳，抬手拨耳边碎发，让光线勾勒发丝金边。' },
+        { tag: '🌃 街头夜景', t: '闪光灯回眸抓拍', tip: '背对镜头迈步时突然回头，开闪光灯连拍，超有港风胶片故事感。' },
+        { tag: '🪑 坐姿出片', t: '脚尖延伸对角线', tip: '只坐椅子前三分之一，双腿向画面左下角斜伸，视觉拉长比例。' },
+        { tag: '🍰 餐厅聚会', t: '俯拍托腮看甜品', tip: '低头看面前的甜品，双手轻捧脸颊假装纠结先吃哪一口，自然不尴尬。' },
+        { tag: '📚 图书馆', t: '书本挡脸露眉眼', tip: '把好看的书举到下巴位置，眼神看向窗外，温柔文艺学霸感拉满。' },
+        { tag: '🎞️ 胶片感', t: '走路抓拍不看镜头', tip: '自然往前走并轻晃包包，用 2x 焦段连拍，挑出最灵动自然的一张。' }
+      ];
+      const CAPTIONS = [
+        { c: '🍎 追星日常', t: '双向奔赴的意义，就是因为你，我也想变成更好的自己 🍎✨' },
+        { c: '🍎 追星日常', t: '保持热爱，奔赴山海，和喜欢的女孩一起闪闪发光 💖' },
+        { c: '🍎 追星日常', t: '哇哦！今天的开心指数也是满分 🌟' },
+        { c: '☕ 探店', t: '收集一点城市里的慢节奏与咖啡香 ☕' },
+        { c: '☕ 探店', t: '今天的快乐，是半糖去冰和好看的小店给的 🧋✨' },
+        { c: '☕ 探店', t: '生活很忙，但甜品和好心情永远有空位 🍰' },
+        { c: '📚 学霸日常', t: '在自己的节奏里，慢慢变厉害 ✨' },
+        { c: '📚 学霸日常', t: '把焦虑换成行动，把计划变成打勾 ✅' },
+        { c: '📚 学霸日常', t: '专注本身就是一种很酷的超能力 💫' },
+        { c: '🎬 追剧', t: '今日份电子榨菜已就位，谁也别叫我 🍿' },
+        { c: '🎬 追剧', t: '现实世界先暂停两小时，我去平行宇宙串个门 🎬' },
+        { c: '🎬 追剧', t: '学完奖励自己看两集，这就是自律女孩的顶级快乐 📺' },
+        { c: '✨ 出片', t: '存个档，记录今天心情很好的自己 📸' },
+        { c: '✨ 出片', t: '今日份光影很配合，随手一拍都是喜欢的样子 ✨' },
+        { c: '✨ 出片', t: '把此刻的温柔和好天气一起装进相册 🎞️' },
+        { c: '🌙 晚安', t: '今天也辛苦啦，把烦恼留在今晚，明天继续元气满满 🌙' },
+        { c: '🌙 晚安', t: '晚风很温柔，月亮也在好好营业，晚安 ✨' },
+        { c: '🌙 晚安', t: '愿今夜好梦，醒来又是被好运偏爱的一天 💖' }
+      ];
+
+      /* 3. State Management */
+      function defState() {
+        return {
+          theme: 'pomegranate', nick: '小石榴', vol: 55,
+          statDate: todayKey(), pomoCnt: 0, pomoMin: 0,
+          songDate: todayKey(), songIdx: null, poseIdx: 0,
+          capDate: todayKey(), capOff: 0,
+          customTimers: [], customMoods: [],
+          mood: { e: '✨', l: '元气满满', n: '今天也要保持好心情呀 ✨', t: nowHM() },
+          todos: [
+            { id: 't1', t: '完成今天的专业课 / 复习计划 📚', d: false },
+            { id: 't2', t: '多喝温水，保持元气好状态 💧', d: false },
+            { id: 't3', t: '学完奖励自己看一集喜欢的剧 🎬', d: false }
+          ],
+          dramas: [
+            { id: 'd1', t: '永夜星河', cur: 12, tot: 32, r: 5, n: '凌妙妙太可爱啦！穿书攻略系统超好玩 🌌' },
+            { id: 'd2', t: '苍兰诀', cur: 36, tot: 36, r: 5, n: '小兰花和东方青苍永远的夏天 🌿' }
+          ],
+          favs: ['不管什么形状的小石榴，认真发光的样子都最闪亮 🍎✨']
+        };
+      }
+      function loadState() {
+        const d = defState();
+        try {
+          const raw = store.get(KEY);
+          if (!raw) return d;
+          const s = Object.assign(d, JSON.parse(raw));
+          if (s.statDate !== todayKey()) { s.statDate = todayKey(); s.pomoCnt = 0; s.pomoMin = 0; }
+          if (s.capDate !== todayKey()) { s.capDate = todayKey(); s.capOff = 0; }
+          if (s.songDate !== todayKey()) { s.songDate = todayKey(); s.songIdx = null; }
+          if (!Array.isArray(s.dramas) || !s.dramas.length) s.dramas = defState().dramas;
+          return s;
+        } catch (e) { return d; }
+      }
+      const state = loadState();
+      const save = () => { try { store.set(KEY, JSON.stringify(state)); } catch (e) {} };
+
+      /* 4. Runtime Variables & Renderers */
+      const THEME_BG = { pomegranate: '#FCF9F7', starry: '#F6F5FB', sage: '#F4F9F6' };
+      let greetOff = 0, activeMode = 'p25', tTotal = 1500, tLeft = 1500, tRun = false, tInt = null;
+      let activeWish = 'study', boxOpen = false, editReviewId = null, confRaf = null;
+      let audioCtx = null, noiseSrc = null, noiseGain = null;
+
+      function setTheme(th) {
+        state.theme = th; save();
+        document.documentElement.setAttribute('data-theme', th);
+        $('metaTheme').setAttribute('content', THEME_BG[th] || '#FCF9F7');
+        document.querySelectorAll('[data-act="theme"]').forEach(b => b.classList.toggle('on', b.dataset.v === th));
+      }
+      function renderHeader() {
+        $('nickBtn').textContent = state.nick || '小石榴';
+        $('greetBtn').textContent = GREETINGS[(dayOfYear() + greetOff) % GREETINGS.length];
+        const d = new Date(), w = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][d.getDay()];
+        $('dateTxt').textContent = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${w}`;
+        const showB = ((d.getMonth() + 1) === 12 && d.getDate() === 18) || location.search.indexOf('preview=1218') !== -1;
+        $('bdayBadge').classList.toggle('hide', !showB);
+      }
+      function renderModes() {
+        const p = PRESET_MODES.map(m => `<button type="button" data-act="mode" data-id="${m.id}" data-m="${m.m}" data-l="${esc(m.l)}" class="pill ${activeMode === m.id ? 'on' : ''}">${esc(m.l)}</button>`).join('');
+        const c = state.customTimers.map(m => `<span class="chip-wrap"><button type="button" data-act="mode" data-id="${esc(m.id)}" data-m="${m.m}" data-l="${esc(m.l)}" class="pill has-x ${activeMode === m.id ? 'on' : ''}">${esc(m.l)}</button><button type="button" data-act="del-ct" data-id="${esc(m.id)}" class="chip-del">×</button></span>`).join('');
+        $('modeList').innerHTML = p + c + `<button type="button" data-act="tog-ct" class="pill" style="border-style:dashed;color:var(--accent);">＋ 自定义</button>`;
+      }
+      function updateTimerUI() {
+        const m = String(Math.floor(tLeft / 60)).padStart(2, '0'), s = String(tLeft % 60).padStart(2, '0');
+        $('timerNum').textContent = `${m}:${s}`;
+        $('timerBar').style.width = `${tTotal > 0 ? ((tTotal - tLeft) / tTotal) * 100 : 0}%`;
+        $('timerBtn').textContent = tRun ? '⏸ 暂停' : '▶ 开始专注';
+      }
+      function pauseTimer() { tRun = false; if (tInt) { clearInterval(tInt); tInt = null; } updateTimerUI(); }
+      function setMode(mins, label, id) {
+        pauseTimer(); activeMode = String(id); tTotal = mins * 60; tLeft = tTotal;
+        $('modeTag').textContent = label; renderModes(); updateTimerUI();
+      }
+      function startTimer() {
+        if (tLeft <= 0) tLeft = tTotal;
+        tRun = true; updateTimerUI();
+        tInt = setInterval(() => {
+          tLeft--;
+          if (tLeft <= 0) {
+            tLeft = 0; pauseTimer();
+            if (activeMode !== 'p5' && activeMode !== 'p15') {
+              if (state.statDate !== todayKey()) { state.statDate = todayKey(); state.pomoCnt = 0; state.pomoMin = 0; }
+              state.pomoCnt++; state.pomoMin += Math.round(tTotal / 60); save(); renderStats();
+              toast('专注完成！去拆个盲盒奖励自己吧 🎉');
+            } else toast('休息结束，元气回满 ✨');
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+      function renderStats() {
+        $('pomoStat').textContent = `🍅 今日已专注 ${state.pomoMin} 分钟 · 完成 ${state.pomoCnt} 个番茄`;
+      }
+      function setNoise(type) {
+        document.querySelectorAll('[data-act="noise"]').forEach(b => b.classList.toggle('on', b.dataset.v === type));
+        try {
+          if (noiseSrc) { noiseSrc.stop(); noiseSrc.disconnect(); noiseSrc = null; }
+          if (type === 'off') return;
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate), data = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < data.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.04 * w) / 1.04; data[i] = type === 'rain' ? w * 0.25 : last * 2.2; }
+          const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+          const flt = audioCtx.createBiquadFilter(); flt.type = type === 'rain' ? 'bandpass' : 'lowpass'; flt.frequency.value = type === 'rain' ? 900 : 420;
+          noiseGain = audioCtx.createGain(); noiseGain.gain.value = (state.vol / 100) * 0.4;
+          src.connect(flt); flt.connect(noiseGain); noiseGain.connect(audioCtx.destination);
+          src.start(); noiseSrc = src;
+        } catch (e) {}
+      }
+      function getSong() {
+        if (typeof state.songIdx !== 'number' || state.songIdx < 0 || state.songIdx >= SONGS.length) state.songIdx = dayOfYear() % 9;
+        return SONGS[state.songIdx];
+      }
+      function renderSong() {
+        const s = getSong();
+        $('songTag').textContent = s.tag; $('songTitle').textContent = `《${s.t}》— ${s.a}`; $('songNote').textContent = s.n;
+      }
+      function drawBox() {
+        const pool = WISHES[activeWish];
+        const line = pool[Math.floor(Math.random() * pool.length)].replace(/\{n\}/g, state.nick || '小石榴');
+        boxOpen = true; $('boxClosed').classList.add('hide'); $('boxText').textContent = line; $('boxText').classList.remove('hide');
+        $('boxOpenBtn').textContent = '再拆一个 ✨'; $('boxCloseBtn').classList.remove('hide');
+      }
+      function closeBox() {
+        boxOpen = false; $('boxText').classList.add('hide'); $('boxClosed').classList.remove('hide');
+        $('boxOpenBtn').textContent = '拆开今日盲盒 ✨'; $('boxCloseBtn').classList.add('hide');
+      }
+      function renderMood() {
+        const p = PRESET_MOODS.map(m => `<button type="button" data-act="mood" data-e="${m.e}" data-l="${esc(m.l)}" class="pill ${state.mood.l === m.l ? 'on' : ''}">${m.e} ${esc(m.l)}</button>`).join('');
+        const c = state.customMoods.map(m => `<span class="chip-wrap"><button type="button" data-act="mood" data-e="${esc(m.e)}" data-l="${esc(m.l)}" class="pill has-x ${state.mood.l === m.l ? 'on' : ''}">${esc(m.e)} ${esc(m.l)}</button><button type="button" data-act="del-cm" data-id="${esc(m.id)}" class="chip-del">×</button></span>`).join('');
+        $('moodList').innerHTML = p + c; $('moodNote').value = state.mood.n || '';
+        $('moodStatus').innerHTML = `<div class="between"><strong style="font-size:13px;color:var(--accent);">${esc(state.mood.e)} 当前状态：${esc(state.mood.l)}</strong><span class="muted">${esc(state.mood.t || '')}</span></div><p style="font-size:13px;margin-top:4px;">${esc(state.mood.n || '记录此刻的心情吧 ✨')}</p>`;
+      }
+      function renderTodos() {
+        const done = state.todos.filter(x => x.d).length;
+        $('todoCnt').textContent = `${done} / ${state.todos.length}`;
+        $('todoList').innerHTML = state.todos.map(x => `<div class="todo-row"><button type="button" data-act="todo-chk" data-id="${esc(x.id)}" class="chk ${x.d ? 'on' : ''}">${x.d ? '✓' : ''}</button><input type="text" data-todo="${esc(x.id)}" value="${esc(x.t)}" class="todo-txt ${x.d ? 'on' : ''}" /></div>`).join('');
+      }
+      function renderDramas() {
+        $('dramaList').innerHTML = state.dramas.map(d => {
+          const pct = Math.min(100, Math.round((d.cur / Math.max(1, d.tot)) * 100));
+          const stars = [1, 2, 3, 4, 5].map(s => `<button type="button" data-act="d-rate" data-id="${esc(d.id)}" data-s="${s}" class="star ${s <= d.r ? '' : 'dim'}">★</button>`).join('');
+          const rev = editReviewId === d.id
+            ? `<div class="row" style="margin:8px 0;"><input id="revInp" type="text" value="${esc(d.n)}" class="inp" style="padding:5px 8px;font-size:12px;" /><button type="button" data-act="d-rev-save" data-id="${esc(d.id)}" class="btn btn-main" style="padding:5px 10px;font-size:12px;">保存</button></div>`
+            : `<div data-act="d-rev-edit" data-id="${esc(d.id)}" class="review-box">${d.n ? esc(d.n) : '✏️ 点击写一句短评'}</div>`;
+          return `<div class="drama-item"><div class="between" style="margin-bottom:4px;"><strong style="font-size:14.5px;">《${esc(d.t)}》</strong><span class="badge">${d.cur} / ${d.tot} 集</span></div><div class="row" style="gap:2px;">${stars}</div>${rev}<div class="bar" style="margin-bottom:9px;"><div class="bar-in" style="width:${pct}%;"></div></div><div class="between"><div class="row"><button type="button" data-act="d-step" data-id="${esc(d.id)}" data-v="-1" class="btn btn-out" style="padding:4px 10px;font-size:12px;">-1</button><button type="button" data-act="d-step" data-id="${esc(d.id)}" data-v="1" class="btn btn-main" style="padding:4px 12px;font-size:12px;">+1 集 🍿</button></div><button type="button" data-act="d-del" data-id="${esc(d.id)}" class="muted">删除</button></div></div>`;
+        }).join('');
+      }
+      function renderPose() {
+        const p = POSES[state.poseIdx % POSES.length];
+        $('poseBox').innerHTML = `<div class="row" style="margin-bottom:4px;"><span class="badge">${esc(p.tag)}</span><strong style="font-size:14px;">${esc(p.t)}</strong></div><p class="muted">${esc(p.tip)}</p>`;
+      }
+      function renderCaptions() {
+        const start = ((dayOfYear() % 6) * 3 + state.capOff * 3) % CAPTIONS.length;
+        const list = [0, 1, 2].map(i => CAPTIONS[(start + i) % CAPTIONS.length]);
+        $('capList').innerHTML = list.map(c => {
+          const isF = state.favs.includes(c.t);
+          return `<div class="cap-item"><div class="between" style="margin-bottom:6px;"><span class="badge">${esc(c.c)}</span></div><p style="font-size:13.5px;font-weight:600;margin-bottom:8px;">${esc(c.t)}</p><div class="between"><button type="button" data-act="fav-tog" data-t="${encodeURIComponent(c.t)}" class="muted" style="color:${isF ? 'var(--accent)' : ''};">${isF ? '♥ 已收藏' : '♡ 收藏'}</button><button type="button" data-act="copy" data-t="${encodeURIComponent(c.t)}" class="btn btn-main" style="padding:4px 11px;font-size:12px;">📋 复制</button></div></div>`;
+        }).join('');
+        $('favCnt').textContent = state.favs.length;
+        $('favList').innerHTML = state.favs.map(t => `<div class="sub-box between" style="margin-bottom:7px;"><span style="font-size:12.5px;flex:1;">${esc(t)}</span><button type="button" data-act="copy" data-t="${encodeURIComponent(t)}" class="btn btn-soft" style="padding:3px 8px;font-size:11.5px;">复制</button><button type="button" data-act="fav-tog" data-t="${encodeURIComponent(t)}" class="muted" style="padding:0 4px;">×</button></div>`).join('');
+      }
+
+      /* 5. Birthday Confetti & Backup Helpers */
+      function fireConfetti() {
+        const cvs = $('confetti'), ctx = cvs.getContext && cvs.getContext('2d'); if (!ctx) return;
+        cvs.width = window.innerWidth; cvs.height = window.innerHeight; cvs.style.display = 'block';
+        const cols = ['#C84B5C', '#F3D082', '#7C63C9', '#4D9078', '#FFFFFF'];
+        const ps = Array.from({ length: 50 }, () => ({ x: Math.random() * cvs.width, y: -10 - Math.random() * 120, vx: (Math.random() - .5) * 3, vy: 2.5 + Math.random() * 3, c: cols[Math.floor(Math.random() * 5)] }));
+        const t0 = performance.now();
+        if (confRaf) cancelAnimationFrame(confRaf);
+        (function loop(now) {
+          if (now - t0 > 3000) { ctx.clearRect(0, 0, cvs.width, cvs.height); cvs.style.display = 'none'; confRaf = null; return; }
+          ctx.clearRect(0, 0, cvs.width, cvs.height);
+          for (const p of ps) { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 7, 5); }
+          confRaf = requestAnimationFrame(loop);
+        })(t0);
+      }
+      function openBday() { $('birthdayModal').classList.add('open'); fireConfetti(); }
+      function openBackup(mode) {
+        const ta = $('bkTa');
+        if (mode === 'exp') {
+          $('bkTitle').textContent = '💾 导出备份码'; $('bkDesc').textContent = '复制存到备忘录，换设备或清缓存后可恢复。';
+          const bytes = new TextEncoder().encode(JSON.stringify(state)); let bin = '';
+          bytes.forEach(b => bin += String.fromCharCode(b));
+          ta.readOnly = true; ta.value = 'SPARKLE_V1:' + btoa(bin);
+          $('bkCopyBtn').classList.remove('hide'); $('bkApplyBtn').classList.add('hide');
+        } else {
+          $('bkTitle').textContent = '📥 恢复数据'; $('bkDesc').textContent = '粘贴 SPARKLE_V1:... 开头的备份码。';
+          ta.readOnly = false; ta.value = '';
+          $('bkCopyBtn').classList.add('hide'); $('bkApplyBtn').classList.remove('hide');
+        }
+        $('backupModal').classList.add('open');
+      }
+
+      /* 6. Single Clean Event Delegation */
+      document.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-act]'); if (!el) return;
+        const a = el.dataset.act;
+        try {
+          if (a === 'theme') setTheme(el.dataset.v);
+          else if (a === 'tab') {
+            ['focus', 'drama', 'moments'].forEach(k => $('sec-' + k).classList.toggle('hide', k !== el.dataset.v));
+            document.querySelectorAll('[data-act="tab"]').forEach(b => b.classList.toggle('on', b.dataset.v === el.dataset.v));
+          } else if (a === 'edit-nick') {
+            $('nickView').classList.add('hide'); $('nickEdit').classList.remove('hide'); $('nickInp').value = state.nick; $('nickInp').focus();
+          } else if (a === 'save-nick') {
+            const v = $('nickInp').value.trim(); if (v) { state.nick = v; save(); renderHeader(); }
+            $('nickEdit').classList.add('hide'); $('nickView').classList.remove('hide');
+          } else if (a === 'next-greet') { greetOff = (greetOff + 1) % GREETINGS.length; renderHeader(); }
+          else if (a === 'open-bday') openBday();
+          else if (a === 'close-bday') $('birthdayModal').classList.remove('open');
+          else if (a === 'm-bg' && (e.target.id === 'birthdayModal' || e.target.id === 'backupModal')) e.target.classList.remove('open');
+          else if (a === 'mode') setMode(Number(el.dataset.m), el.dataset.l, el.dataset.id);
+          else if (a === 'tog-ct') $('ctPanel').classList.toggle('hide');
+          else if (a === 'ct-q') $('ctMin').value = el.dataset.v;
+          else if (a === 'ct-once' || a === 'ct-save') {
+            const m = parseInt($('ctMin').value, 10); if (!m || m < 1 || m > 180) return toast('请输入 1-180 分钟');
+            const nm = $('ctName').value.trim(), l = nm ? `${nm} ${m}m` : `自定义 ${m}m`;
+            if (a === 'ct-save') { const id = 'c' + Date.now(); state.customTimers.push({ id, m, l }); save(); setMode(m, l, id); }
+            else setMode(m, l, 'o' + Date.now());
+            $('ctName').value = ''; $('ctPanel').classList.add('hide');
+          } else if (a === 'del-ct') {
+            state.customTimers = state.customTimers.filter(x => x.id !== el.dataset.id); save();
+            if (activeMode === el.dataset.id) setMode(25, '25m 专注', 'p25'); else renderModes();
+          } else if (a === 't-tog') { if (tRun) pauseTimer(); else startTimer(); }
+          else if (a === 't-rst') { pauseTimer(); tLeft = tTotal; updateTimerUI(); }
+          else if (a === 'noise') setNoise(el.dataset.v);
+          else if (a === 'copy-song') { const s = getSong(); copyText(`${s.t} - ${s.a}`); }
+          else if (a === 'next-song') { state.songIdx = ((state.songIdx ?? 0) + 1) % SONGS.length; save(); renderSong(); }
+          else if (a === 'wish') {
+            activeWish = el.dataset.v;
+            document.querySelectorAll('[data-act="wish"]').forEach(b => b.classList.toggle('on', b.dataset.v === activeWish));
+            if (boxOpen) drawBox();
+          } else if (a === 'box-draw') drawBox();
+          else if (a === 'box-close') closeBox();
+          else if (a === 'tog-cm') $('cmPanel').classList.toggle('hide');
+          else if (a === 'cm-add') {
+            const l = $('cmTxt').value.trim(), em = ($('cmEmo').value || '✨').trim(); if (!l) return toast('请输入心情文字');
+            state.customMoods.push({ id: 'm' + Date.now(), e: em, l }); state.mood = { e: em, l, n: state.mood.n, t: nowHM() };
+            $('cmTxt').value = ''; $('cmPanel').classList.add('hide'); save(); renderMood();
+          } else if (a === 'mood') { state.mood = { e: el.dataset.e, l: el.dataset.l, n: state.mood.n, t: nowHM() }; save(); renderMood(); }
+          else if (a === 'del-cm') { state.customMoods = state.customMoods.filter(x => x.id !== el.dataset.id); save(); renderMood(); }
+          else if (a === 'save-mood') { state.mood.n = $('moodNote').value.trim(); state.mood.t = nowHM(); save(); renderMood(); toast('心情已保存 ✨'); }
+          else if (a === 'todo-chk') { const x = state.todos.find(i => i.id === el.dataset.id); if (x) { x.d = !x.d; save(); renderTodos(); } }
+          else if (a === 'd-go-add') { $('dramaListView').classList.add('hide'); $('dramaAddView').classList.remove('hide'); }
+          else if (a === 'd-go-list') { $('dramaAddView').classList.add('hide'); $('dramaListView').classList.remove('hide'); }
+          else if (a === 'd-pre') { const p = DRAMA_PRESETS[Number(el.dataset.i)]; if (p) { $('dTitle').value = p.t; $('dTot').value = p.tot; $('dCur').value = 0; } }
+          else if (a === 'd-save') {
+            const t = $('dTitle').value.trim(); if (!t) return toast('请填写剧名');
+            const tot = Math.max(1, parseInt($('dTot').value, 10) || 36), cur = Math.max(0, Math.min(tot, parseInt($('dCur').value, 10) || 0));
+            state.dramas.unshift({ id: 'd' + Date.now(), t, cur, tot, r: 5, n: $('dNote').value.trim() });
+            $('dTitle').value = ''; $('dNote').value = ''; save(); renderDramas();
+            $('dramaAddView').classList.add('hide'); $('dramaListView').classList.remove('hide'); toast(`已添加《${t}》🎬`);
+          } else if (a === 'd-step') {
+            const d = state.dramas.find(x => x.id === el.dataset.id);
+            if (d) { d.cur = Math.max(0, Math.min(d.tot, d.cur + Number(el.dataset.v))); save(); renderDramas(); }
+          } else if (a === 'd-rate') {
+            const d = state.dramas.find(x => x.id === el.dataset.id); if (d) { d.r = Number(el.dataset.s); save(); renderDramas(); }
+          } else if (a === 'd-rev-edit') { editReviewId = el.dataset.id; renderDramas(); $('revInp') && $('revInp').focus(); }
+          else if (a === 'd-rev-save') {
+            const d = state.dramas.find(x => x.id === el.dataset.id); if (d && $('revInp')) { d.n = $('revInp').value.trim(); save(); }
+            editReviewId = null; renderDramas();
+          } else if (a === 'd-del') { state.dramas = state.dramas.filter(x => x.id !== el.dataset.id); save(); renderDramas(); }
+          else if (a === 'next-pose') { state.poseIdx = (state.poseIdx + 1) % POSES.length; save(); renderPose(); }
+          else if (a === 'next-caps') { state.capOff = (state.capOff + 1) % 6; save(); renderCaptions(); }
+          else if (a === 'copy') copyText(decodeURIComponent(el.dataset.t));
+          else if (a === 'fav-tog') {
+            const t = decodeURIComponent(el.dataset.t), i = state.favs.indexOf(t);
+            if (i > -1) state.favs.splice(i, 1); else state.favs.unshift(t);
+            save(); renderCaptions();
+          } else if (a === 'fav-add') {
+            const v = $('favInp').value.trim(); if (!v) return;
+            if (!state.favs.includes(v)) { state.favs.unshift(v); save(); } $('favInp').value = ''; renderCaptions(); toast('已收藏 ✨');
+          } else if (a === 'bk-exp') openBackup('exp');
+          else if (a === 'bk-imp') openBackup('imp');
+          else if (a === 'bk-close') $('backupModal').classList.remove('open');
+          else if (a === 'bk-copy') copyText($('bkTa').value);
+          else if (a === 'bk-apply') {
+            const raw = $('bkTa').value.trim(); if (!raw.startsWith('SPARKLE_V1:')) return toast('备份码格式有误');
+            const bin = atob(raw.slice(11)), bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            Object.assign(state, defState(), JSON.parse(new TextDecoder().decode(bytes)));
+            save(); initRender(); $('backupModal').classList.remove('open'); toast('数据恢复成功 ✨');
+          }
+        } catch (err) { console.error(err); }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (e.target.id === 'volRng') {
+          state.vol = parseInt(e.target.value, 10) || 0; save();
+          if (noiseGain) noiseGain.gain.value = (state.vol / 100) * 0.4;
+        } else if (e.target.dataset && e.target.dataset.todo) {
+          const x = state.todos.find(i => i.id === e.target.dataset.todo); if (x) { x.t = e.target.value; save(); }
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { $('birthdayModal').classList.remove('open'); $('backupModal').classList.remove('open'); }
+      });
+
+      /* 7. Safe Isolated Initialization */
+      function initRender() {
+        try { setTheme(state.theme); } catch (e) {}
+        try { renderHeader(); } catch (e) {}
+        try { setMode(25, '25m 专注', 'p25'); $('volRng').value = state.vol; renderStats(); } catch (e) {}
+        try { renderSong(); } catch (e) {}
+        try { renderMood(); renderTodos(); } catch (e) {}
+        try {
+          $('dramaPresets').innerHTML = DRAMA_PRESETS.map((p, i) => `<button type="button" data-act="d-pre" data-i="${i}" class="badge" style="cursor:pointer;padding:4px 9px;">🍎 《${esc(p.t)}》</button>`).join('');
+          renderDramas();
+        } catch (e) {}
+        try { renderPose(); renderCaptions(); } catch (e) {}
+      }
+
+      initRender();
+      try {
+        const d = new Date(), is1218 = (d.getMonth() + 1) === 12 && d.getDate() === 18;
+        if (location.search.indexOf('preview=1218') !== -1) setTimeout(openBday, 350);
+        else if (is1218 && !store.get('bday_' + d.getFullYear())) { store.set('bday_' + d.getFullYear(), '1'); setTimeout(openBday, 350); }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
+```
